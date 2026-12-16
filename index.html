@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RajDrops</title>
+<meta name="theme-color" content="#1f5fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RajDrops">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6ff,#0b1630);--card:light-dark(#fff,#13244a);--ink:light-dark(#0b1630,#eef4ff);--mut:light-dark(#56688a,#a3b4d4);--blue:#1f5fd6;--soft:light-dark(#dce9ff,#1e3a70);--acc:#ff6b4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 12px;font-weight:800}
+h2{font-size:19px;margin:28px 0 8px;font-weight:800}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+#hero{background:var(--blue);color:#fff;border-radius:24px;padding:20px;display:grid;gap:16px}
+#hero small{opacity:.85;font-size:14px}
+#ago{font-size:48px;font-weight:800;line-height:1.05;margin:2px 0 4px}
+#steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:rgba(255,255,255,.14);border-radius:14px;padding:10px;font-size:14px;line-height:1.3}
+.st b{display:block;font-size:15px;margin-bottom:2px;overflow-wrap:anywhere}
+.st.done{background:#fff;color:var(--blue)}
+.st.next{box-shadow:inset 0 0 0 2px #fff}
+#go{background:#fff;color:var(--blue);font-size:20px;font-weight:800;padding:16px;width:100%;min-height:64px}
+#go.wait{background:rgba(255,255,255,.16);color:#fff}
+#hint{font-size:15px;opacity:.9}
+#warn{background:#fff3cd;color:#5c4400;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:12px}
+#warn button{background:var(--blue);color:#fff;margin-top:8px}
+
+#bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin:6px 0 14px}
+#bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+#sum{color:var(--mut);font-size:15px}
+#rounds{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:4.5em repeat(3,minmax(0,1fr));gap:6px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+.row.h{background:none;padding-block:0;color:var(--mut);font-size:13px}
+.row.h span{overflow-wrap:anywhere}
+.row .x{color:var(--mut)}
+.empty{color:var(--mut);background:var(--card);border-radius:12px;padding:14px}
+#undo{background:var(--soft);color:var(--ink);margin-top:12px}
+
+details{background:var(--card);border-radius:14px;padding:0 14px;margin-top:12px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.f{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+.f input,.f select{min-height:44px;border:1px solid var(--soft);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);flex:1 1 120px}
+.f label{flex:1 1 100%;font-size:14px;color:var(--mut);margin-top:4px}
+.f button{background:var(--blue);color:#fff}
+.note{color:var(--mut);font-size:14px;margin:0 0 12px}
+
+#alarm{position:fixed;inset:0;background:var(--acc);color:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:24px;text-align:center;z-index:9}
+#alarm.on{display:flex;animation:pulse 1s ease-in-out infinite alternate}
+#alarm h3{font-size:40px;line-height:1.1;margin:0;font-weight:800}
+#alarm p{margin:0;font-size:18px}
+#alarm button{width:min(100%,360px);min-height:60px;font-size:20px}
+#aUse{background:#fff;color:var(--acc)}
+#aStop{background:rgba(255,255,255,.2);color:#fff}
+@keyframes pulse{to{background:#e0472a}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>RajDrops</h1>
+
+<section id="hero">
+  <div><small>Since your last drop</small><div id="ago">–</div><div id="last">Nothing logged yet</div></div>
+  <div id="steps"></div>
+  <div id="hint"></div>
+  <button id="go">Log drop</button>
+</section>
+<div id="warn" hidden></div>
+
+<h2>Today</h2>
+<div id="sum"></div>
+<div id="bar"><i></i></div>
+<div id="rounds"></div>
+<button id="undo">Undo last entry</button>
+
+<h2>More</h2>
+<details><summary>Forgot to log one? Add it at an earlier time</summary>
+  <div class="f"><select id="bd" aria-label="Which drop"></select><input id="bt" type="time" aria-label="Time"><button id="badd">Add</button></div>
+</details>
+<details><summary>Alarm</summary>
+  <div class="f">
+    <p class="note">Keep the app open on screen while you wait. It keeps the screen awake, then rings and vibrates when the time is up.</p>
+    <button id="test">Test the alarm</button>
+    <button id="perm">Allow notifications</button>
+  </div>
+</details>
+<details><summary>Settings</summary>
+  <div class="f" id="set"></div>
+</details>
+</main>
+
+<div id="alarm" role="alertdialog" aria-labelledby="aT">
+  <h3 id="aT">Time for drop</h3>
+  <p id="aP">5 minutes are up</p>
+  <button id="aUse">I used it now</button>
+  <button id="aStop">Stop alarm</button>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='rajdrops.v1',ROUND=30*60e3;
+let S={names:['Drop 1','Drop 2','Drop 3'],gap:5,per:5,log:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const GAP=()=>S.gap*60e3;
+
+const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return +d};
+const sorted=()=>[...S.log].sort((a,b)=>a.t-b.t);
+const dur=ms=>{const m=Math.floor(ms/60e3);if(m<1)return 'Just now';const h=Math.floor(m/60);return (h?h+'h ':'')+(m%60)+'m ago'};
+const mmss=ms=>{const s=Math.ceil(ms/1e3);return Math.floor(s/60)+':'+pad(s%60)};
+
+function rounds(){
+  const r=[];let c=null;
+  for(const e of sorted().filter(e=>e.t>=day0())){
+    if(!c||e.d<=c.ld||e.t-c.lt>ROUND){c={s:[0,0,0],ld:-1,lt:0};r.push(c)}
+    c.s[e.d]=e.t;c.ld=e.d;c.lt=e.t;
+  }
+  return r;
+}
+function status(){
+  const now=Date.now(),s=sorted(),last=s[s.length-1];
+  const inR=!!(last&&last.d<2&&now-last.t<ROUND);
+  const next=inR?last.d+1:0,due=inR?last.t+GAP():0;
+  return {now,last,inR,next,due,wait:inR?Math.max(0,due-now):0};
+}
+
+/* ---------- alarm: sound, vibration, notification, wake lock ---------- */
+let ac=null,ringing=null,rungFor=null,lock=null;
+function unlockAudio(){
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback'; // iOS: play even on silent switch
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.05);
+  }catch(e){}
+}
+function beep(){
+  if(!ac)return;
+  const t=ac.currentTime;
+  [0,.25,.5].forEach(d=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='square';o.frequency.value=880;
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.6,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);
+    o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.2);
+  });
+}
+function ring(name){
+  stopRing();
+  $('aT').textContent='Time for '+name;
+  $('aP').textContent=S.gap+' minutes are up';
+  $('alarm').classList.add('on');
+  let n=0;
+  const pulse=()=>{beep();try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){};if(++n>=60)stopRing()};
+  pulse();ringing=setInterval(pulse,1500);
+  notify('Time for '+name,S.gap+' minutes are up. Tap to open.');
+}
+function stopRing(){
+  clearInterval(ringing);ringing=null;$('alarm').classList.remove('on');
+  try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
+}
+async function notify(title,body){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker?.getRegistration();
+    const opt={body,tag:'eyedrop',renotify:true,requireInteraction:true,vibrate:[400,150,400,150,400],icon:'icon-192.png',badge:'icon-192.png'};
+    if(reg)reg.showNotification(title,opt);else new Notification(title,opt);
+  }catch(e){}
+}
+async function wake(on){
+  try{
+    if(on&&!lock&&'wakeLock' in navigator&&!document.hidden){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}
+    if(!on&&lock){await lock.release();lock=null}
+  }catch(e){lock=null}
+}
+
+/* ---------- drawing ---------- */
+function tick(){
+  const {now,last,inR,next,wait,due}=status(),R=rounds(),N=S.names;
+  if(last){$('ago').textContent=dur(now-last.t);$('last').textContent=N[last.d]+' at '+hm(last.t)+(last.t<day0()?' yesterday':'')}
+  else{$('ago').textContent='–';$('last').textContent='Nothing logged yet'}
+  const cr=inR?R[R.length-1]:null;
+  $('steps').innerHTML=N.map((n,i)=>{
+    const t=cr&&cr.s[i];
+    return `<div class="st ${t?'done':i===next?'next':''}"><b>${esc(n)}</b>${t?'Done '+hm(t):i===next?(wait?'In '+mmss(wait):'Up next'):'Waiting'}</div>`;
+  }).join('');
+  const done=R.filter(r=>r.s.every(Boolean)).length;
+  if(inR)$('hint').textContent=`Round ${R.length} of ${S.per} in progress`;
+  else{
+    const lr=R[R.length-1];
+    $('hint').textContent=(done>=S.per?`All ${S.per} rounds done today.`:`Start round ${R.length+1} of ${S.per}.`)+(lr?` Last round began ${dur(now-lr.s.find(Boolean)).toLowerCase()}.`:'');
+  }
+  const g=$('go');g.className=wait?'wait':'';
+  g.textContent=wait?`${N[next]} in ${mmss(wait)}`:`I just used ${N[next]}`;
+  g.dataset.d=next;
+
+  wake(wait>0);
+  // ring once per drop, and only if we're not more than 2 minutes late (e.g. app reopened much later)
+  if(inR&&wait===0&&rungFor!==last.id&&now-due<120e3){rungFor=last.id;ring(N[next])}
+}
+function draw(){
+  const R=rounds(),done=R.filter(r=>r.s.every(Boolean)).length,N=S.names;
+  $('sum').textContent=`${done} of ${S.per} rounds done`;
+  $('bar').firstChild.style.width=Math.min(100,done/S.per*100)+'%';
+  $('rounds').innerHTML=R.length?`<div class="row h"><span></span>${N.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`+
+    R.map((r,i)=>`<div class="row"><b>Round ${i+1}</b>${r.s.map(t=>t?`<span>${hm(t)}</span>`:`<span class="x">–</span>`).join('')}</div>`).join('')
+    :`<div class="empty">No drops logged today yet.</div>`;
+  $('undo').hidden=!S.log.length;
+  $('bd').innerHTML=N.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+  warn();tick();
+}
+function warn(){
+  const w=$('warn');
+  if(!ac){w.hidden=false;w.innerHTML='Tap the big button or "Test the alarm" once so the app is allowed to make sound.';return}
+  if('Notification' in window&&Notification.permission==='default'){w.hidden=false;w.innerHTML='Allow notifications so you also get an alert if the app is in the background.<br><button id="wperm">Allow notifications</button>';$('wperm').onclick=askPerm;return}
+  w.hidden=true;
+}
+
+/* ---------- actions ---------- */
+function add(d,t){
+  S.log.push({id:t.toString(36)+Math.random().toString(36).slice(2,6),d,t});
+  const old=Date.now()-30*864e5;S.log=S.log.filter(e=>e.t>=old); // keep 30 days
+  save();draw();
+}
+async function askPerm(){
+  unlockAudio();
+  try{if('Notification' in window)await Notification.requestPermission()}catch(e){}
+  draw();
+}
+$('go').addEventListener('click',()=>{unlockAudio();stopRing();add(+$('go').dataset.d,Date.now())});
+$('aUse').addEventListener('click',()=>{stopRing();add(+$('go').dataset.d,Date.now())});
+$('aStop').addEventListener('click',stopRing);
+$('test').addEventListener('click',()=>{unlockAudio();ring(S.names[0]);setTimeout(()=>ringing&&stopRing(),6000);draw()});
+$('perm').addEventListener('click',askPerm);
+$('undo').addEventListener('click',()=>{
+  const s=sorted(),e=s[s.length-1];if(!e)return;
+  S.log=S.log.filter(x=>x.id!==e.id);save();draw();
+});
+$('badd').addEventListener('click',()=>{
+  const v=$('bt').value;if(!v)return $('bt').focus();
+  const [h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
+  let t=+d;if(t>Date.now())t-=864e5;
+  add(+$('bd').value,t);$('bt').value='';
+});
+
+$('set').innerHTML=S.names.map((n,i)=>`<label for="n${i}">Drop ${i+1} name (in the order you use them)</label><input id="n${i}" maxlength="24" value="${esc(n)}">`).join('')+
+  `<label for="gap">Minutes between drops</label><input id="gap" type="number" min="1" max="60" inputmode="numeric" value="${S.gap}">`+
+  `<label for="per">Rounds per day</label><input id="per" type="number" min="1" max="12" inputmode="numeric" value="${S.per}">`;
+S.names.forEach((_,i)=>$('n'+i).addEventListener('change',e=>{S.names[i]=e.target.value.trim()||'Drop '+(i+1);save();draw()}));
+$('gap').addEventListener('change',e=>{S.gap=Math.min(60,Math.max(1,+e.target.value||5));e.target.value=S.gap;save();draw()});
+$('per').addEventListener('change',e=>{S.per=Math.min(12,Math.max(1,+e.target.value||5));e.target.value=S.per;save();draw()});
+
+draw();
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock=null;draw()}});
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
